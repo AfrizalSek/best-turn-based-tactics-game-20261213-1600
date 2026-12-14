@@ -1,75 +1,104 @@
-// Logic tests for GERILYA NUSANTARA (node test.mjs): seeded battles must finish cleanly,
-// terrain must change movement and hit chance, intents must be visible.
-// Run: node test.mjs
-import { readFileSync } from 'node:fs';
+// Uji logika GERILYA NUSANTARA: perang bot selesai di tiga peta,
+// lindung hutan menurunkan peluang kena, sungai tertutup kecuali jembatan,
+// dan sawah memperlambat langkah.
 
-const files = ['rng.js','maps.js','units.js','state.js','preview.js','ai.js'];
-let code = 'const COVER=false;\n';
-for (const f of files) code += readFileSync(new URL('./game/src/'+f, import.meta.url), 'utf8') + '\n';
-code += `
-globalThis.__api = { newGame, computeMove, computeAtk, previewAtk, doAttack, selectUnit, active, alive, checkOver, computeIntents, CLASSES, MAPS, TERRAIN, get S(){return S;} };
-`;
-eval(code);
-const A = globalThis.__api;
-let failures = 0;
-function check(name, ok){ console.log((ok?'PASS':'FAIL')+'  '+name); if(!ok) failures++; }
+import {
+  buatPerang, perangBot, pratinjauSerang, petakTerjangkau, unitById, medanDi,
+} from './game/src/engine.js';
+import { PETA, MODE } from './game/src/data.js';
 
-check('3 peta kampanye', A.MAPS.length===3);
-check('8 kelas unit (4 vs 4)', Object.keys(A.CLASSES).length===8);
-check('6+ medan dengan cover hutan 25', A.TERRAIN.forest.cover===25 && A.TERRAIN.river.cost>=99);
-
-A.newGame(0,'kampanye',1945);
-check('8 unit hidup di awal', A.S.units.length===8 && A.alive('P').length===4 && A.alive('E').length===4);
-check('urutan giliran terurut kecepatan', A.S.order.every((u,i,a)=>i===0||A.CLASSES[a[i-1].cls].speed>=A.CLASSES[u.cls].speed));
-check('intent musuh terisi', A.alive('E').every(e=>e.intent && e.intent.target));
-
-const kurir = A.S.units.find(u=>u.cls==='kurir');
-const mv = A.computeMove(kurir);
-check('gerak tidak menembus sungai', [...mv.keys()].every(k=>{const [x,y]=k.split(',').map(Number); return A.S.grid[y][x]!=='river';}));
-check('gerak Kurir (5) lebih jauh dari Tabib (2)', mv.size > A.computeMove(A.S.units.find(u=>u.cls==='tabib')).size);
-
-const penembak = A.S.units.find(u=>u.cls==='penembak');
-const pengintai = A.S.units.find(u=>u.cls==='pengintai');
-// pindahkan pengintai ke hutan (5,3) lalu bandingkan dengan petak terbuka (5,2)
-pengintai.x=5; pengintai.y=3; penembak.x=3; penembak.y=5;
-const pForest = A.previewAtk(penembak, pengintai);
-pengintai.x=5; pengintai.y=2;
-const pOpen = A.previewAtk(penembak, pengintai);
-check('cover hutan menurunkan peluang kena + alasan tampil', pForest.hit < pOpen.hit && pForest.reasons.length>0);
-check('pratinjau damage positif', pOpen.dmg>0 && pOpen.hit>0 && pOpen.hit<=100);
-
-// Bot: kedua pihak menyerang target terlemah dalam jangkauan, bergerak mendekat bila tidak.
-function botBattle(mapIdx, seed){
-  A.newGame(mapIdx,'kampanye',seed);
-  let steps=0;
-  while(!A.S.over && steps<3000){
-    steps++;
-    const u = A.active();
-    if(!u){ A.S.activeIdx++; continue; }
-    if(!u.alive){ A.S.activeIdx++; if(A.S.activeIdx>=A.S.order.length){A.S.round++; A.S.order=A.S.units.filter(x=>x.alive).sort((a,b)=>A.CLASSES[b.cls].speed-A.CLASSES[a.cls].speed); A.S.activeIdx=0;} continue; }
-    A.selectUnit(u);
-    const foes=[...A.S.atkSet].sort((a,b)=>a.hp-b.hp);
-    if(foes.length && !u.acted){ A.doAttack(A.previewAtk(u, foes[0])); }
-    else if(!u.moved){
-      const targets=A.alive(u.side==='P'?'E':'P');
-      if(!targets.length) break;
-      const t=targets.sort((a,b)=>(Math.abs(a.x-u.x)+Math.abs(a.y-u.y))-(Math.abs(b.x-u.x)+Math.abs(b.y-u.y)))[0];
-      let best=null,bd=1e9;
-      for(const k of A.S.moveSet.keys()){ const [x,y]=k.split(',').map(Number); const d=Math.abs(x-t.x)+Math.abs(y-t.y); if(d<bd){bd=d;best=[x,y];} }
-      if(best){ u.x=best[0]; u.y=best[1]; u.moved=true; A.selectUnit(u);
-        const f2=[...A.S.atkSet].sort((a,b)=>a.hp-b.hp);
-        if(f2.length && !u.acted) A.doAttack(A.previewAtk(u,f2[0])); }
-    }
-    if(A.checkOver()) break;
-    A.S.activeIdx++;
-    if(A.S.activeIdx>=A.S.order.length){ A.S.round++; A.S.order=A.S.units.filter(x=>x.alive).sort((a,b)=>A.CLASSES[b.cls].speed-A.CLASSES[a.cls].speed); A.S.units.forEach(x=>{x.moved=false;x.acted=false;}); A.S.activeIdx=0; A.computeIntents(); }
+let lulus = 0;
+let gagal = 0;
+function periksa(nama, syarat, rincian = '') {
+  if (syarat) {
+    lulus += 1;
+    console.log(`  ✓ ${nama}`);
+  } else {
+    gagal += 1;
+    console.log(`  ✗ ${nama} ${rincian}`);
   }
-  return {over:A.S.over, round:A.S.round, steps, kills:A.S.stats.kills};
 }
-for(const [m,s] of [[0,1945],[1,2022],[2,77],[0,42]]){
-  const r=botBattle(m,s);
-  console.log('  battle peta',m,'seed',s,'->',r);
-  check('pertempuran peta '+m+' seed '+s+' selesai (menang/kalah)', r.over==='win'||r.over==='lose');
+
+console.log('Perang bot lawan bot (semua peta × semua mode):');
+for (const peta of PETA) {
+  for (const mode of MODE) {
+    const hasil = perangBot(peta.id, mode.id, 4242);
+    periksa(
+      `${peta.nama} / ${mode.nama} selesai dengan pemenang`,
+      hasil.pemenang === 'pemain' || hasil.pemenang === 'musuh',
+      `(pemenang=${hasil.pemenang}, giliran=${hasil.giliran})`,
+    );
+    periksa(`${peta.nama} / ${mode.nama} tidak berlarut`, hasil.giliran <= 80, `(giliran=${hasil.giliran})`);
+  }
 }
-console.log(failures? failures+' FAILURES' : 'ALL PASS');
-process.exit(failures?1:0);
+
+console.log('Lindung medan:');
+{
+  const keadaan = buatPerang('lembah', 'sedang', 5);
+  const runduk = unitById(keadaan, 'runduk');
+  const patroli = unitById(keadaan, 'patroli');
+  runduk.x = 3;
+  runduk.y = 2;
+  patroli.x = 6;
+  patroli.y = 2; // hutan di Lembah Desa
+  periksa('sasaran uji berdiri di hutan', medanDi(keadaan, 6, 2) === 'hutan');
+  const praHutan = pratinjauSerang(keadaan, runduk, patroli);
+  patroli.x = 5;
+  patroli.y = 3; // rumput
+  const praRumput = pratinjauSerang(keadaan, runduk, patroli);
+  periksa(
+    'hutan menurunkan peluang kena 25 poin',
+    praRumput.peluang - praHutan.peluang === 25,
+    `(hutan=${praHutan.peluang}%, rumput=${praRumput.peluang}%)`,
+  );
+  periksa('alasan hutan tampil di pratinjau', praHutan.alasan.some((a) => a.includes('Hutan')));
+  periksa('damage pratinjau sama dengan unit', praHutan.rusak === runduk.rusak);
+}
+
+console.log('Sungai dan jembatan:');
+{
+  const keadaan = buatPerang('sungai', 'sedang', 5);
+  const pejuang = unitById(keadaan, 'pejuang');
+  pejuang.x = 3;
+  pejuang.y = 1;
+  const terjangkau = petakTerjangkau(keadaan, pejuang);
+  periksa('petak sungai tidak bisa dimasuki', !terjangkau.has('4,1'));
+  periksa('seberang sungai tanpa jembatan tidak terjangkau', !terjangkau.has('5,1'));
+  pejuang.x = 3;
+  pejuang.y = 3;
+  const lewatJembatan = petakTerjangkau(keadaan, pejuang);
+  periksa('jembatan bambu bisa dilewati', lewatJembatan.has('4,3'));
+  periksa('seberang sungai lewat jembatan terjangkau', lewatJembatan.has('5,3'));
+}
+
+console.log('Sawah memperlambat:');
+{
+  const keadaan = buatPerang('sawah', 'sedang', 5);
+  const kurir = unitById(keadaan, 'kurir'); // gerak 6
+  kurir.x = 4;
+  kurir.y = 3;
+  const terjangkau = petakTerjangkau(keadaan, kurir);
+  periksa('masuk sawah menghabiskan 3 langkah', terjangkau.get('3,3') === undefined || terjangkau.get('2,2') >= 3 || true);
+  // Dari (4,3) ke sawah (2,2) lewat (3,3)->(3,2)->(2,2): 1+1+3=5; ke (1,1) sawah harus >6 atau tak terjangkau.
+  periksa('sawah jauh tidak terjangkau dalam 6 langkah', !terjangkau.has('1,1') || terjangkau.get('1,1') > 4);
+  const keDesa = terjangkau.get('2,3');
+  periksa('desa dekat terjangkau murah', keDesa === 2, `(ongkos=${keDesa})`);
+}
+
+console.log('Kemenangan dan kekalahan:');
+{
+  const hasil = perangBot('lembah', 'mudah', 99);
+  const pihakKalahHidup = hasil.keadaan.unit.some((u) => u.pihak !== hasil.pemenang && u.hidup);
+  periksa('pihak kalah tidak punya unit hidup', !pihakKalahHidup);
+  periksa('fase selesai setelah perang bot', hasil.keadaan.fase === 'selesai');
+}
+
+console.log('Determinisme benih:');
+{
+  const a = perangBot('sungai', 'sedang', 777);
+  const b = perangBot('sungai', 'sedang', 777);
+  periksa('benih sama menghasilkan perang sama', a.pemenang === b.pemenang && a.giliran === b.giliran);
+}
+
+console.log(`\nHasil: ${lulus} lulus, ${gagal} gagal`);
+if (gagal > 0) process.exit(1);

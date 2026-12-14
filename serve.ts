@@ -1,37 +1,32 @@
-// Tiny static server for playing GERILYA NUSANTARA locally: node serve.ts
-// Serves game/ at http://localhost:8080 with no dependencies.
+// Server pratinjau lokal sederhana untuk GERILYA NUSANTARA.
+// Jalankan: node serve.ts [port] — lalu buka http://localhost:8321/
 
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
-import { dirname, join, normalize } from 'node:path';
+import { dirname, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), 'game');
-const TYPES = {
+const akar = join(dirname(fileURLToPath(import.meta.url)), 'game');
+const port = Number(process.argv[2] || 8321);
+const jenis: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json',
-  '.jpg': 'image/jpeg',
-  '.png': 'image/png',
 };
 
-const server = createServer((req, res) => {
-  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-  const rel = normalize(urlPath === '/' ? 'index.html' : urlPath.slice(1));
-  const file = join(root, rel);
-  if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
+createServer((req, res) => {
+  const bersih = (req.url || '/').split('?')[0];
+  const rel = bersih === '/' ? 'index.html' : bersih.replace(/^\/+/, '');
+  const jalur = join(akar, rel);
+  if (!jalur.startsWith(akar) || !existsSync(jalur) || !statSync(jalur).isFile()) {
     res.writeHead(404, { 'content-type': 'text/plain' });
-    res.end('not found');
+    res.end('tidak ditemukan');
     return;
   }
-  const dot = file.lastIndexOf('.');
-  const type = TYPES[file.slice(dot)] || 'application/octet-stream';
-  res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
-  res.end(readFileSync(file));
-});
-
-server.listen(8080, () => {
-  console.log('BAGAN MALAM at http://localhost:8080');
-});
+  res.writeHead(200, {
+    'content-type': jenis[extname(jalur)] || 'application/octet-stream',
+    'cache-control': 'no-store',
+  });
+  res.end(readFileSync(jalur));
+}).listen(port, () => console.log(`GERILYA NUSANTARA preview: http://localhost:${port}/`));

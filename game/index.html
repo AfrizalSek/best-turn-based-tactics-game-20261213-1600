@@ -1,19 +1,197 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Gerilya Nusantara — 8 Unit · 6 Medan · 3 Mode · 3 Peta (tactics)</title>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GERILYA NUSANTARA — Tactics Turn-Based</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c93b2e'/%3E%3Ctext x='8' y='12' font-size='10' text-anchor='middle' fill='%23ffd23e' font-family='sans-serif' font-weight='bold'%3EG%3C/text%3E%3C/svg%3E">
 <style>
-html,body{margin:0;padding:0;background:#10160f;height:100%;overflow:hidden;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 50% 20%,#1d2b18,#0b100a)}
-canvas{display:block;touch-action:none;border-radius:10px;box-shadow:0 18px 60px rgba(0,0,0,.55)}
-</style></head>
-<body><div id="wrap"><canvas id="cv"></canvas></div>
-<script src="src/rng.js"></script>
-<script src="src/maps.js"></script>
-<script src="src/units.js"></script>
-<script src="src/state.js"></script>
-<script src="src/preview.js"></script>
-<script src="src/ai.js"></script>
-<script src="src/render.js"></script>
-<script src="src/main.js"></script>
-</body></html>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(180deg, #1d2b1a 0%, #2c3d24 60%, #1a2616 100%);
+    color: #f2f0e4;
+    min-height: 100vh;
+    padding: 10px;
+  }
+  header { text-align: center; margin-bottom: 8px; }
+  h1 {
+    font-size: clamp(26px, 4.5vw, 44px);
+    letter-spacing: 2px;
+    color: #ffd23e;
+    text-shadow: 0 3px 0 #7a4a12, 0 6px 14px rgba(0,0,0,0.6);
+  }
+  .spanduk {
+    display: inline-block;
+    margin-top: 6px;
+    background: #c93b2e;
+    color: #fff;
+    font-weight: 800;
+    font-size: clamp(14px, 2.4vw, 22px);
+    letter-spacing: 1.5px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+  }
+  #labelStatus { margin-top: 6px; font-size: 15px; font-weight: 600; color: #d9e8c9; }
+  main {
+    display: flex;
+    gap: 12px;
+    max-width: 1280px;
+    margin: 0 auto;
+    align-items: flex-start;
+  }
+  .bungkusKanvas {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: #101a0e;
+    border: 3px solid #4a6338;
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+  }
+  canvas { width: 100%; height: auto; display: block; border-radius: 8px; touch-action: manipulation; }
+  aside { flex: 0 0 330px; display: flex; flex-direction: column; gap: 10px; }
+  .panel {
+    background: rgba(16, 26, 14, 0.88);
+    border: 2px solid #4a6338;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .panel h2 { font-size: 15px; color: #ffd23e; margin-bottom: 6px; letter-spacing: 0.5px; }
+  .namaUnit { font-size: 19px; font-weight: 800; }
+  .petunjuk { color: #b9c9a3; font-size: 13px; }
+  .pratinjauTampil { border-color: #ffd23e; background: rgba(58, 44, 8, 0.92); }
+  .judulPratinjau { font-weight: 800; font-size: 16px; }
+  .angkaPratinjau { font-size: 24px; font-weight: 900; color: #ffd23e; margin: 4px 0; }
+  .alasan { color: #ffe9a8; font-size: 13.5px; }
+  .barisTombol { display: flex; gap: 8px; margin-top: 8px; }
+  .tombol {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 2px solid #6b8a4f;
+    background: #33482a;
+    color: #f2f0e4;
+    cursor: pointer;
+  }
+  .tombol.utama { background: #c93b2e; border-color: #ff8a75; }
+  .tombol:disabled { opacity: 0.45; cursor: default; }
+  .tombol:active { transform: translateY(1px); }
+  .barisUnit { padding: 2px 4px; border-radius: 6px; font-size: 14px; }
+  .barisUnit.terpilih { background: rgba(255, 210, 62, 0.18); }
+  .barisUnit.mati { opacity: 0.45; text-decoration: line-through; }
+  .hpKecil { float: right; color: #b9c9a3; }
+  #daftarCatatan div { padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,0.12); font-size: 13px; }
+  #legenda { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 999px;
+    padding: 3px 9px;
+  }
+  .kotakWarna { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .lapisan {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 14, 6, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 10;
+  }
+  .lapisan.tampil { display: flex; }
+  .kartu {
+    background: #22331c;
+    border: 3px solid #ffd23e;
+    border-radius: 16px;
+    padding: 22px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+  }
+  .kartu h2 { color: #ffd23e; font-size: 26px; margin-bottom: 8px; }
+  .kartu p { font-size: 15px; line-height: 1.5; margin-bottom: 10px; }
+  .grupPilih { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+  .tombolPilih {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 2px solid #6b8a4f;
+    background: #2c3f22;
+    color: #f2f0e4;
+    cursor: pointer;
+  }
+  .tombolPilih.aktif { background: #ffd23e; color: #3a2c08; border-color: #fff0b0; }
+  .labelGrup { font-weight: 700; color: #d9e8c9; margin-top: 10px; }
+  #keteranganMode { color: #b9c9a3; font-size: 13.5px; min-height: 20px; }
+  @media (max-width: 900px) {
+    main { flex-direction: column; }
+    aside { flex: 1 1 auto; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>GERILYA NUSANTARA</h1>
+  <div><span class="spanduk">8 UNIT · 6 MEDAN · 3 MODE · 3 PETA</span></div>
+  <div id="labelStatus">Pilih peta dan mode, lalu mulai perang.</div>
+</header>
+<main>
+  <div class="bungkusKanvas"><canvas id="kanvas" width="1280" height="720"></canvas></div>
+  <aside>
+    <section class="panel" id="panelUnit"><div class="petunjuk">Ketuk unitmu (cincin hijau) untuk memilihnya.</div></section>
+    <section class="panel" id="panelPratinjau"><div class="petunjuk">Pratinjau serangan muncul di sini.</div></section>
+    <button id="tombolAkhiri" class="tombol utama">Akhiri Giliran ▶</button>
+    <section class="panel">
+      <h2>URUTAN GILIRAN</h2>
+      <div id="daftarUrutan"></div>
+    </section>
+    <section class="panel">
+      <h2>MEDAN</h2>
+      <div id="legenda"></div>
+    </section>
+    <section class="panel">
+      <h2>CATATAN PERANG</h2>
+      <div id="daftarCatatan"></div>
+    </section>
+    <section class="panel">
+      <h2>TIPS GERILYA</h2>
+      <div>Berdirilah di <b>hutan</b> sebelum menyerang — musuh lebih sulit memukulmu. <b>Tabib</b> menyembuhkan kawan dalam jangkauan 2. <b>Penembak Runduk</b> memukul dari jauh, tapi jarak terjauh mengurangi peluang kena. Enter = akhiri giliran, Esc = batal.</div>
+    </section>
+  </aside>
+</main>
+
+<div class="lapisan" id="menu">
+  <div class="kartu">
+    <h2>GERILYA NUSANTARA</h2>
+    <p>Pimpin empat pejuang melawan patroli penjajah di papan isometrik. Hutan dan desa melindungi, sawah memperlambat, sungai hanya bisa diseberangi lewat jembatan bambu. Sebelum memukul, pratinjau menunjukkan <b>Damage</b> dan <b>peluang kena</b> beserta alasannya.</p>
+    <div class="labelGrup">Pilih Peta</div>
+    <div class="grupPilih" id="pilihPeta"></div>
+    <div class="labelGrup">Pilih Mode</div>
+    <div class="grupPilih" id="pilihMode"></div>
+    <div id="keteranganMode"></div>
+    <div class="barisTombol"><button id="tombolMulai" class="tombol utama">Mulai Perang ⚔️</button></div>
+    <p class="petunjuk">Cara main: ketuk unit → ketuk petak kuning untuk bergerak → ketuk musuh → periksa pratinjau → Serang! Tabib bisa menyembuhkan kawan. Menang bila semua musuh tumbang.</p>
+  </div>
+</div>
+
+<div class="lapisan" id="akhir">
+  <div class="kartu">
+    <h2 id="judulAkhir">MENANG!</h2>
+    <p id="isiAkhir"></p>
+    <div class="barisTombol"><button id="tombolMainLagi" class="tombol utama">Main Lagi</button></div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

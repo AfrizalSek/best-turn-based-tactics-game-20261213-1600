@@ -1,48 +1,38 @@
-# GERILYA NUSANTARA — 8 Unit · 6 Medan · 3 Mode · 3 Peta
+# GERILYA NUSANTARA
 
 [![make.fun · best-turn-based-tactics-game-20261213-1600](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/AfrizalSek/best-turn-based-tactics-game-20261213-1600/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/AfrizalSek/best-turn-based-tactics-game-20261213-1600/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 
-Entry for the make.fun bounty [Make the best turn-based tactics game](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600).
+Game tactics turn-based di papan isometrik Nusantara. Pimpin empat pejuang — Pejuang, Kurir Pos, Tabib, dan Penembak Runduk — melawan Patroli, Penjaga, Pengintai, dan Komandan penjajah.
 
-Turn-based tactics on a layered isometric board of forest, village,
-rice fields, river and bamboo bridge — every terrain choice matters. Eight named units with distinct
-silhouettes: Pejuang, Kurir Pos, Tabib and Penembak Runduk against
-Patroli, Penjaga, Pengintai and Komandan. Terrain changes the plan —
-forest gives cover, rice fields slow movement, the bridge is a choke
-point. Every enemy telegraphs its intent before it moves, and every
-attack opens a preview with damage, hit chance, and exactly why the
-shot might miss (cover, distance). Abilities combine: the Tabib heals
-allies, the Kurir Pos sends a Surat Kilat so a moved ally can move
-again, the Pejuang hits harder when wounded.
+**8 UNIT · 6 MEDAN · 3 MODE · 3 PETA**
 
-## How to play
+- **Medan berpengaruh:** hutan memberi lindung (-25% peluang kena), desa -10%, sawah -5% tapi memperlambat langkah, sungai hanya bisa diseberangi lewat jembatan bambu.
+- **Pratinjau serangan:** sebelum memukul, panel menunjukkan `Damage X · Kena Y%` lengkap dengan alasan tiap potongan peluang — tidak ada pukulan buta.
+- **Giliran bergantian:** gerak lalu serang/sembuh per unit, urutan giliran tampil terus, AI musuh mendekat dan menyerang sasaran terlemah.
+- **Tiga mode** (Mudah/Sedang/Sulit) mengubah nyawa dan damage musuh; **tiga peta**: Lembah Desa, Sungai Bambu, Sawah Terakhir.
+- Menang bila semua musuh tumbang; kalah bila semua pejuang gugur. Kontrol sentuh dan mouse, portrait maupun landscape, tanpa aset eksternal — semua gambar prosedural canvas.
 
-- **Tap/click** the active unit's blue tiles to move, red-ringed enemies to preview an attack
-- **⚔ SERANG!** confirms the previewed attack; **SELESAI GILIRAN** ends the activation
-- Turn order is shown at the top; enemy intents are listed in the panel
-- Modes: **KAMPANYE** (3 maps), **SKIRMISH**, **HARIAN** (daily seed)
-- Works in landscape and portrait, mouse, keyboard and touch
+Entri untuk bounty make.fun: https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600
 
-## Run it
+## Catatan desain
 
-```
-node serve.ts   # http://localhost:8080
-node test.mjs   # logic tests: seeded battles finish win/lose cleanly
-```
+Tema gerilya dipilih karena medan Nusantara memang senjata: hutan lebat menyembunyikan pejuang, sawah memperlambat patroli, dan satu jembatan bambu bisa menentukan hidup-mati satu regu. Karena itu pratinjau serangan selalu menjelaskan *mengapa* peluang kena berubah — pemain belajar membaca medan, bukan menebak angka. Mesin perang (`engine.js`) sengaja dipisah dari penggambar supaya perang bot di `test.mjs` bisa membuktikan keseimbangan tanpa membuka peramban.
 
-Static files only, no network, no build step. `main.ts` hands the game
-in by copying `game/` and `screenshots/` to `/output` and writing
-`dossier.json` with the kit's `buildDossier`.
+## Menjalankan
 
-## Structure
+- Pratinjau lokal: `node serve.ts` lalu buka http://localhost:8321/
+- Uji logika bot: `node test.mjs`
+- Tangkapan layar resmi: `node take-shots.mjs`
+- Staging penilai: `MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts`
 
-- `game/src/rng.js` — seeded deterministic random
-- `game/src/maps.js` — 6 terrain types and 3 campaign maps
-- `game/src/units.js` — 8 unit classes and combining abilities
-- `game/src/state.js` — battle state, turn order, terrain-cost movement
-- `game/src/preview.js` — attack preview: damage, hit %, miss reasons
-- `game/src/ai.js` — visible enemy intents and enemy actions
-- `game/src/render.js` — layered isometric rendering and HUD
-- `game/src/main.js` — input (touch + mouse) and game start
+## Struktur
+
+- `game/index.html` — halaman permainan dan gaya
+- `game/src/data.js` — medan, unit, peta, mode
+- `game/src/engine.js` — mesin perang murni (gerak, serang, sembuh, AI)
+- `game/src/render.js` — penggambar isometrik prosedural
+- `game/src/main.js` — menu, masukan sentuh/mouse, panel pratinjau
+- `game/src/rng.js` — penjana acak deterministik
+- `main.ts` — staging dossier untuk penilai
