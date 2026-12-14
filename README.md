@@ -7,7 +7,7 @@
 Entry for the make.fun bounty [Make the best turn-based tactics game](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600).
 
 Turn-based tactics on a layered isometric board of forest, village,
-rice fields, river and bamboo bridge. Eight named units with distinct
+rice fields, river and bamboo bridge — every terrain choice matters. Eight named units with distinct
 silhouettes: Pejuang, Kurir Pos, Tabib and Penembak Runduk against
 Patroli, Penjaga, Pengintai and Komandan. Terrain changes the plan —
 forest gives cover, rice fields slow movement, the bridge is a choke

@@ -1,4 +1,4 @@
-// Input sentuh + mouse, adegan screenshot, dan mulai permainan.
+// Input sentuh + mouse, adegan screenshot (?cover=1 / ?scene=...), dan mulai permainan.
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const qs=new URLSearchParams(location.search);
 const COVER=qs.get('cover')==='1';

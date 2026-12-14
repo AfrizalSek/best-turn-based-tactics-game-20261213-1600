@@ -1,4 +1,4 @@
-// GERILYA NUSANTARA hand-in program.
+// GERILYA NUSANTARA hand-in program (tactics entry).
 // Copies game/ and screenshots/ from this repository into the output
 // directory and writes dossier.json with the kit's buildDossier.
 // Runs under Node 22 with no build step and no network.

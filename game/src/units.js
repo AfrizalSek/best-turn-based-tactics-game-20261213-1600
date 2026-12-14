@@ -1,4 +1,4 @@
-// Kelas unit: siluet, warna, dan kemampuan berkombinasi.
+// Kelas unit: 8 kelas, siluet & warna beda, kemampuan berkombinasi.
 // ---------- Kelas unit: siluet & warna beda, kemampuan berkombinasi ----------
 const CLASSES={
  pejuang:{name:'Pejuang', side:'P', hp:26, move:3, dmg:9, range:1, speed:5, col:'#c0392b', dark:'#7b241c',
@@ -18,4 +18,3 @@ const CLASSES={
  komandan:{name:'Komandan', side:'E', hp:26, move:3, dmg:8, range:1, speed:6, col:'#7e5109', dark:'#3d2c02',
    skill:'Perintah: musuh di dekatnya +2 damage.'},
 };
-

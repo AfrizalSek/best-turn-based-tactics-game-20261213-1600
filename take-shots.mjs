@@ -1,3 +1,4 @@
+// Screenshot resmi 1280x720 (4 adegan) + cek play & portrait via Playwright.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';

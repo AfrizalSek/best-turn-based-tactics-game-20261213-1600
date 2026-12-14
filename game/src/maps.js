@@ -1,4 +1,4 @@
-// Medan (6 jenis, biaya gerak + cover) dan 3 peta kampanye.
+// Medan (7 entri: 6 jenis utama + jembatan, biaya gerak + cover) dan 3 peta kampanye.
 // ---------- Medan: 6 jenis, mengubah rencana ----------
 const TERRAIN={
   grass:{name:'Padang', cost:1, cover:0,  col:'#5d8a3c', col2:'#527c35'},

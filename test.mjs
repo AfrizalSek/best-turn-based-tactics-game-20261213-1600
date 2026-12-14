@@ -1,4 +1,4 @@
-// Logic tests for GERILYA NUSANTARA: seeded battles must finish cleanly,
+// Logic tests for GERILYA NUSANTARA (node test.mjs): seeded battles must finish cleanly,
 // terrain must change movement and hit chance, intents must be visible.
 // Run: node test.mjs
 import { readFileSync } from 'node:fs';

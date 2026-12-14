@@ -1,4 +1,4 @@
-// Tiny static server for playing BAGAN MALAM locally: node serve.ts
+// Tiny static server for playing GERILYA NUSANTARA locally: node serve.ts
 // Serves game/ at http://localhost:8080 with no dependencies.
 
 import { createServer } from 'node:http';

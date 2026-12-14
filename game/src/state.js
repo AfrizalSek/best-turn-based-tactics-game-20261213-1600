@@ -1,4 +1,4 @@
-// State pertempuran, urutan giliran, gerak BFS berbiaya medan.
+// State pertempuran, urutan giliran (kecepatan), gerak BFS berbiaya medan.
 // ---------- State ----------
 let S=null;
 function newGame(mapIdx, mode, seed){
@@ -77,4 +77,3 @@ function selectUnit(u){
   S.moveSet=u.moved?new Map():computeMove(u);
   S.atkSet=u.acted?new Set():computeAtk(u);
 }
-

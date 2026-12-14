@@ -1,4 +1,4 @@
-// Render isometrik berlapis: medan, unit, panel, HUD (landscape & portrait).
+// Render isometrik berlapis (canvas 2D): medan, unit, panel, HUD — landscape & portrait.
 // ---------- Layout: landscape 1280x720 / portrait 720x1280 ----------
 let W=1280,H=720,PORTRAIT=false;
 function resize(){
@@ -309,4 +309,3 @@ function draw(){
   drawTopBar(); drawBoard(); drawPanel(); drawBanner();
   requestAnimationFrame(draw);
 }
-

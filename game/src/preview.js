@@ -1,4 +1,4 @@
-// Pratinjau serangan: damage, peluang kena, alasan meleset; serangan & sembuh.
+// Pratinjau serangan: damage, peluang kena, alasan meleset (cover/jarak); serangan & sembuh.
 // ---------- Pratinjau serangan: damage + % kena + alasan meleset ----------
 function previewAtk(att,def){
   const c=CLASSES[att.cls]; const d=Math.abs(att.x-def.x)+Math.abs(att.y-def.y);
@@ -41,4 +41,3 @@ function doHeal(tabib,target){
   S.healMode=false; selectUnit(tabib);
 }
 function addFloater(u,text,col){S.floaters.push({x:u.x,y:u.y,text,col,t:0});}
-

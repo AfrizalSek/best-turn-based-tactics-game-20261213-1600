@@ -1,4 +1,4 @@
-// Intent musuh yang terlihat pemain, aksi musuh, syarat menang/kalah.
+// Intent musuh yang terlihat pemain sebelum bergerak, aksi musuh, syarat menang/kalah.
 // ---------- Intent musuh: terlihat sebelum musuh bergerak ----------
 function computeIntents(){
   for(const e of alive('E')){
